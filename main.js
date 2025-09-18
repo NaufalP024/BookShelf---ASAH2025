@@ -41,6 +41,22 @@ function renderBooks(filteredBooks = books) {
   });
 }
 
+// render hasil pencarian
+function renderSearchResult(filteredBooks) {
+  const resultContainer = document.getElementById("searchResultList");
+  resultContainer.innerHTML = "";
+
+  if (filteredBooks.length === 0) {
+    resultContainer.innerHTML = "<p>Tidak ada buku yang cocok</p>";
+    return;
+  }
+
+  filteredBooks.forEach((book) => {
+    const bookItem = createBookElement(book);
+    resultContainer.appendChild(bookItem);
+  });
+}
+
 // buat elemen buku
 function createBookElement(book) {
   const bookItem = document.createElement("div");
@@ -152,13 +168,12 @@ document.getElementById("editBookForm").addEventListener("submit", function (e) 
 // cari buku
 document.getElementById("searchBook").addEventListener("submit", function (e) {
   e.preventDefault();
-  const keyword = document.getElementById("searchBookTitle").value.toLowerCase().trim();
-  const searchResultContainer = document.getElementById("searchResult");
 
-  searchResultContainer.innerHTML = ""; // reset hasil
+  const keyword = document.getElementById("searchBookTitle").value.toLowerCase().trim();
 
   if (keyword === "") {
-    searchResultContainer.innerHTML = "<p>Masukkan judul buku untuk mencari.</p>";
+    renderBooks();
+    document.getElementById("searchResult").style.display = "none";
     return;
   }
 
@@ -166,24 +181,12 @@ document.getElementById("searchBook").addEventListener("submit", function (e) {
     b.title.toLowerCase().includes(keyword)
   );
 
-  if (filtered.length === 0) {
-    searchResultContainer.innerHTML = "<p>Tidak ada buku ditemukan.</p>";
-  } else {
-    filtered.forEach((book) => {
-      const item = document.createElement("div");
-      item.classList.add("search-item");
-      item.innerHTML = `
-        <h4>${book.title}</h4>
-        <p>Penulis: ${book.author}</p>
-        <p>Tahun: ${book.year}</p>
-        <p>Status: ${book.isComplete ? "Selesai dibaca" : "Belum selesai"}</p>
-      `;
-      searchResultContainer.appendChild(item);
-    });
-  }
+  renderSearchResult(filtered);
+  document.getElementById("searchResult").style.display = "block";
 });
 
 window.addEventListener("load", () => {
   loadData();
   renderBooks();
+  document.getElementById("searchResult").style.display = "none"; 
 });
